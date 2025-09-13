@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>💰 Student Finance Manager</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      color: #222;
+    }
+    header {
+      background: linear-gradient(90deg, #4f46e5, #9333ea);
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    .container {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 25px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: scale(1.02);
+    }
+    h2 {
+      margin-bottom: 12px;
+      color: #4f46e5;
+      border-left: 5px solid #9333ea;
+      padding-left: 10px;
+    }
+    input, button {
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      width: 90%;
+      font-size: 1rem;
+    }
+    button {
+      background: linear-gradient(90deg, #4f46e5, #9333ea);
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: linear-gradient(90deg, #9333ea, #4f46e5);
+    }
+    .warning {
+      color: white;
+      background: #dc2626;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .success {
+      color: white;
+      background: #16a34a;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .suggestions, .jobs, .motivation {
+      padding-left: 20px;
+    }
+    ul li {
+      margin-bottom: 6px;
+    }
+    a {
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    a:hover {
+      text-decoration: underline;
+      color: #9333ea;
+    }
+    canvas {
+      margin-top: 20px;
+      max-height: 400px;
+    }
+    .motivation-box {
+      background: linear-gradient(90deg, #f97316, #facc15);
+      padding: 15px;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+      margin: 10px 0;
+      text-align: center;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<header>💰 Student Finance Manager</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>➕ Add Expense</h2>
+    <label>Day: <input type="number" id="day"></label><br>
+    <label>Category: <input type="text" id="category"></label><br>
+    <label>Amount: <input type="number" id="amount"></label><br>
+    <button onclick="addExpense()">Add Expense</button>
+    <p id="message"></p>
+  </div>
+
+  <div class="card">
+    <h2>📊 Daily Report</h2>
+    <label>Enter Day: <input type="number" id="reportDay"></label>
+    <button onclick="showDailyReport()">Show Report</button>
+    <canvas id="dailyChart"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>📅 Monthly Report</h2>
+    <button onclick="showMonthlyReport()">Generate Monthly Report</button>
+    <canvas id="monthlyPie"></canvas>
+    <canvas id="monthlyBar"></canvas>
+    <div class="suggestions">
+      <h3>💡 Tips to Save Money:</h3>
+      <ul>
+        <li>🍳 Cook at home instead of eating outside</li>
+        <li>🚌 Use public transport or shared rides</li>
+        <li>📺 Cancel unused subscriptions</li>
+        <li>📆 Plan your expenses at the start of the week</li>
+        <li>💳 Track your spending daily to avoid surprises</li>
+      </ul>
+    </div>
+    <div class="jobs">
+      <h3>💼 Work From Home Opportunities:</h3>
+      <ul>
+        <li><a href="https://www.upwork.com/" target="_blank">Freelance Writing (Upwork)</a></li>
+        <li><a href="https://www.fiverr.com/" target="_blank">Creative Services (Fiverr)</a></li>
+        <li><a href="https://www.freelancer.com/" target="_blank">Freelancer Jobs</a></li>
+        <li><a href="https://www.vedantu.com/" target="_blank">Online Tutoring (Vedantu)</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card motivation">
+    <h2>🔥 Money Motivation</h2>
+    <div class="motivation-box" id="motivationMessage">Stay disciplined, every rupee saved today builds your tomorrow! 💪</div>
+    <button onclick="newMotivation()">Get New Motivation</button>
+  </div>
+
+</div>
+
+<script>
+  const monthlyBudget = 15000;
+  const dailyLimit = 500;
+  const dailyExpenses = {};
+  const monthlySummary = {};
+  const colors = ["#f87171","#60a5fa","#34d399","#fbbf24","#a78bfa","#ec4899","#22d3ee","#f97316","#84cc16"];
+
+  const motivations = [
+    "💡 A budget is telling your money where to go instead of wondering where it went.",
+    "🔥 Small savings today become big wealth tomorrow.",
+    "💪 Control your money, don’t let money control you.",
+    "🌱 Every rupee saved is a seed for financial freedom.",
+    "📊 Track daily, save wisely, live happily.",
+    "🚀 Avoid unnecessary spending, invest in your future."
+  ];
+
+  function addExpense() {
+    let day = document.getElementById("day").value;
+    let category = document.getElementById("category").value;
+    let amount = parseInt(document.getElementById("amount").value);
+    let message = document.getElementById("message");
+
+    if (!day || !category || !amount) {
+      message.className = "warning";
+      message.innerText = "⚠ Please fill all fields!";
+      return;
+    }
+
+    if (!dailyExpenses[day]) dailyExpenses[day] = {};
+    dailyExpenses[day][category] = (dailyExpenses[day][category] || 0) + amount;
+
+    monthlySummary[category] = (monthlySummary[category] || 0) + amount;
+
+    if (amount > dailyLimit) {
+      message.className = "warning";
+      message.innerText = ⚠ WARNING: You spent ₹${amount} on ${category}, exceeding daily limit ₹${dailyLimit}!;
+    } else {
+      message.className = "success";
+      message.innerText = "✅ Expense Added Successfully!";
+    }
+  }
+
+  function showDailyReport() {
+    let day = document.getElementById("reportDay").value;
+    if (!dailyExpenses[day]) {
+      alert("No data for this day!");
+      return;
+    }
+    let categories = Object.keys(dailyExpenses[day]);
+    let amounts = Object.values(dailyExpenses[day]);
+
+    new Chart(document.getElementById("dailyChart"), {
+      type: "bar",
+      data: {
+        labels: categories,
+        datasets: [{
+          label: "Daily Spending",
+          data: amounts,
+          backgroundColor: colors
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  function showMonthlyReport() {
+    let categories = Object.keys(monthlySummary);
+    let amounts = Object.values(monthlySummary);
+
+    if (categories.length === 0) {
+      alert("No monthly data yet!");
+      return;
+    }
+
+    // Pie Chart
+    new Chart(document.getElementById("monthlyPie"), {
+      type: "pie",
+      data: {
+        labels: categories,
+        datasets: [{
+          data: amounts,
+          backgroundColor: colors
+        }]
+      }
+    });
+
+    // Bar Chart
+    new Chart(document.getElementById("monthlyBar"), {
+      type: "bar",
+      data: {
+        labels: categories,
+        datasets: [{
+          label: "Monthly Spending",
+          data: amounts,
+          backgroundColor: colors
+        }]
+      }
+    });
+  }
+
+  function newMotivation() {
+    let random = Math.floor(Math.random() * motivations.length);
+    document.getElementById("motivationMessage").innerText = motivations[random];
+  }
+</script>
+
+</body>
+</html>
